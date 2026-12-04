@@ -10,6 +10,7 @@ namespace xadrez
         public int Turno { get; private set; }
         public CorEnum JogadorAtual { get; private set; }
         public bool Terminada { get; private set; }
+        public bool Xeque { get; private set; }
         private HashSet<Peca> Pecas = new();
         private HashSet<Peca> PecasCapturadas = new();
 
@@ -19,10 +20,11 @@ namespace xadrez
             Turno = 1;
             JogadorAtual = CorEnum.Branca;
             Terminada = false;
+            Xeque = false;
             ColocarPecas();
         }
 
-        public void ExecutarMovimento(Posicao origem, Posicao destino)
+        public Peca ExecutarMovimento(Posicao origem, Posicao destino)
         {
             Peca peca = Tabuleiro.RetirarPeca(origem);
             peca.IncrementarQtdMovimentos();
@@ -32,8 +34,22 @@ namespace xadrez
             {
                 PecasCapturadas.Add(pecaCapturada);
             }
-                
-            
+
+            return pecaCapturada;
+        }
+
+        public void DesfazMovimento(Posicao origem, Posicao destino, Peca pecaCapturada)
+        {
+            Peca peca = Tabuleiro.RetirarPeca(destino);
+            peca.DecrementarQtdMovimentos();
+
+            if (pecaCapturada != null)
+            {
+                Tabuleiro.ColocarPeca(pecaCapturada, destino);
+                PecasCapturadas.Remove(pecaCapturada);
+            }
+
+            Tabuleiro.ColocarPeca(peca, origem);
         }
 
         public HashSet<Peca> PecasJaCapturadas(CorEnum cor)
@@ -61,7 +77,21 @@ namespace xadrez
 
         public void RealizaJogada(Posicao origem, Posicao destino)
         {
-            ExecutarMovimento(origem, destino);
+            Peca pecaCapturada = ExecutarMovimento(origem, destino);
+            if (EstaEmXeque(JogadorAtual))
+            {
+                DesfazMovimento(origem, destino, pecaCapturada);
+                throw new TabuleiroException("Você não pode se colocar em xeque!");
+            }
+
+            Xeque = EstaEmXeque(Adversaria(JogadorAtual));
+
+            if (testeXequeMate(Adversaria(JogadorAtual)))
+            {
+                Terminada = true;
+                return;
+            }
+
             Turno++;
             MudaJogador();
         }
@@ -82,6 +112,61 @@ namespace xadrez
         {
             if (!Tabuleiro.PegarPeca(origem).PodeMoverPara(destino))
                 throw new TabuleiroException("Posição de destino inválida!");
+        }
+
+        private CorEnum Adversaria(CorEnum cor) => cor == CorEnum.Branca ? CorEnum.Preta : CorEnum.Branca;
+
+        private Peca Rei(CorEnum cor)
+        {
+            foreach (Peca x in PecasEmJogo(cor))
+            {
+                if (x is Rei)
+                    return x;
+            }
+            return null;
+        }
+
+        public bool EstaEmXeque(CorEnum cor)
+        {
+            Peca R = Rei(cor);
+            if (R == null)
+                throw new TabuleiroException("Não tem rei da cor " + cor + " no tabuleiro!");
+
+            foreach (Peca x in PecasEmJogo(Adversaria(cor)))
+            {
+                bool[,] mat = x.MovimentosPossiveis();
+                if (mat[R.Posicao.Linha, R.Posicao.Coluna])
+                    return true;
+            }
+            return false;
+        }
+
+        public bool testeXequeMate(CorEnum cor)
+        {
+            if (!EstaEmXeque(cor))
+                return false;
+
+            foreach (Peca x in PecasEmJogo(cor))
+            {
+                bool[,] mat = x.MovimentosPossiveis();
+                for (int i = 0; i < Tabuleiro.Linhas; i++)
+                {
+                    for (int j = 0; j < Tabuleiro.Colunas; j++)
+                    {
+                        if (mat[i, j])
+                        {
+                            Posicao origem = x.Posicao;
+                            Posicao destino = new Posicao(i, j);
+                            Peca pecaCapturada = ExecutarMovimento(origem, destino);
+                            bool testeXeque = EstaEmXeque(cor);
+                            DesfazMovimento(origem, destino, pecaCapturada);
+                            if (!testeXeque)
+                                return false;
+                        }
+                    }
+                }
+            }
+            return true;
         }
 
         private void ColocarNovaPeca(char coluna, int linha, Peca peca)

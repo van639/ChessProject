@@ -58,8 +58,6 @@ namespace ChessProject.xadrez
                     break;
                 posicao.Linha--; posicao.Coluna--;
             }
-
-
             return mat;
         }
 

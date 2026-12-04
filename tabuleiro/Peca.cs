@@ -21,6 +21,8 @@ namespace ChessProject.tabuleiro
         public abstract bool[,] MovimentosPossiveis();
 
         public void IncrementarQtdMovimentos() => QtdMovimentos++;
+
+        public void DecrementarQtdMovimentos() => QtdMovimentos--;
         
         public bool ExisteMovimentosPossiveis()
         {

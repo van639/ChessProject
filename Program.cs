@@ -42,6 +42,8 @@ namespace ChessProject
                         Console.ReadLine();
                     }
                 }
+                Console.Clear();    
+                Tela.ImprimirPartida(partidaDeXadrez);
 
             }
             catch (TabuleiroException e)

@@ -19,7 +19,17 @@ namespace ChessProject
             ImprimirPecasCapturadas(partidaDeXadrez);
             Console.WriteLine();
             Console.WriteLine($"Turno: {partidaDeXadrez.Turno}");
-            Console.WriteLine($"Aguardando jogada: {partidaDeXadrez.JogadorAtual}");
+            if (!partidaDeXadrez.Terminada)
+            {
+                Console.WriteLine($"Aguardando jogada: {partidaDeXadrez.JogadorAtual}");
+                if (partidaDeXadrez.Xeque)
+                    Console.WriteLine("XEQUE!");
+            }
+            else
+            {
+                Console.WriteLine("XEQUEMATE!");
+                Console.WriteLine($"Vencedor: {partidaDeXadrez.JogadorAtual}");
+            }
         }
 
         private static void ImprimirPecasCapturadas(PartidaDeXadrez partidaDeXadrez)
