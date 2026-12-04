@@ -20,45 +20,43 @@ namespace ChessProject.xadrez
             bool[,] mat = new bool[Tabuleiro.Linhas, Tabuleiro.Colunas];
             Posicao posicao = new Posicao(0, 0);
 
-            //norte
-            posicao.DefinirValores(Posicao.Linha - 1, Posicao.Coluna);
-            while (Tabuleiro.PosicaoValida(posicao) && PodeMover(posicao))
-            {
+            posicao.DefinirValores(Posicao.Linha - 1, Posicao.Coluna - 2);
+            if (Tabuleiro.PosicaoValida(posicao) && PodeMover(posicao))
                 mat[posicao.Linha, posicao.Coluna] = true;
-                if (Tabuleiro.PegarPeca(posicao) != null && Tabuleiro.PegarPeca(posicao).Cor != Cor)
-                    break;
-                posicao.Linha--;
-            }
 
-            //leste
-            posicao.DefinirValores(Posicao.Linha, Posicao.Coluna + 1);
-            while (Tabuleiro.PosicaoValida(posicao) && PodeMover(posicao))
-            {
+            posicao.DefinirValores(Posicao.Linha - 2, Posicao.Coluna - 1);
+            if (Tabuleiro.PosicaoValida(posicao) && PodeMover(posicao))
                 mat[posicao.Linha, posicao.Coluna] = true;
-                if (Tabuleiro.PegarPeca(posicao) != null && Tabuleiro.PegarPeca(posicao).Cor != Cor)
-                    break;
-                posicao.Coluna++;
-            }
+
+            posicao.DefinirValores(Posicao.Linha - 2, Posicao.Coluna + 1);
+            if (Tabuleiro.PosicaoValida(posicao) && PodeMover(posicao))
+                mat[posicao.Linha, posicao.Coluna] = true;
+
+            posicao.DefinirValores(Posicao.Linha - 1, Posicao.Coluna + 2);
+            if (Tabuleiro.PosicaoValida(posicao) && PodeMover(posicao))
+                mat[posicao.Linha, posicao.Coluna] = true;
 
             //sul
-            posicao.DefinirValores(Posicao.Linha + 1, Posicao.Coluna);
-            while (Tabuleiro.PosicaoValida(posicao) && PodeMover(posicao))
-            {
+            posicao.DefinirValores(Posicao.Linha + 1, Posicao.Coluna + 2);
+            if (Tabuleiro.PosicaoValida(posicao) && PodeMover(posicao))
                 mat[posicao.Linha, posicao.Coluna] = true;
-                if (Tabuleiro.PegarPeca(posicao) != null && Tabuleiro.PegarPeca(posicao).Cor != Cor)
-                    break;
-                posicao.Linha++;
-            }
+
+            //suldoeste
+            posicao.DefinirValores(Posicao.Linha + 2, Posicao.Coluna + 1);
+            if (Tabuleiro.PosicaoValida(posicao) && PodeMover(posicao))
+                mat[posicao.Linha, posicao.Coluna] = true;
 
             //oeste
-            posicao.DefinirValores(Posicao.Linha, Posicao.Coluna - 1);
-            while (Tabuleiro.PosicaoValida(posicao) && PodeMover(posicao))
-            {
+            posicao.DefinirValores(Posicao.Linha + 2, Posicao.Coluna - 1);
+            if (Tabuleiro.PosicaoValida(posicao) && PodeMover(posicao))
                 mat[posicao.Linha, posicao.Coluna] = true;
-                if (Tabuleiro.PegarPeca(posicao) != null && Tabuleiro.PegarPeca(posicao).Cor != Cor)
-                    break;
-                posicao.Coluna--;
-            }
+
+            //noroeste
+            posicao.DefinirValores(Posicao.Linha + 1, Posicao.Coluna - 2);
+            if (Tabuleiro.PosicaoValida(posicao) && PodeMover(posicao))
+                mat[posicao.Linha, posicao.Coluna] = true;
+
+            return mat;
 
             return mat;
         }

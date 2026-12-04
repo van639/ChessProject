@@ -110,7 +110,7 @@ namespace xadrez
 
         public void ValidarPosicaoDeDestino(Posicao origem, Posicao destino)
         {
-            if (!Tabuleiro.PegarPeca(origem).PodeMoverPara(destino))
+            if (!Tabuleiro.PegarPeca(origem).MovimentoPossivel(destino))
                 throw new TabuleiroException("Posição de destino inválida!");
         }
 
@@ -177,6 +177,15 @@ namespace xadrez
 
         private void ColocarPecas()
         {
+            ColocarNovaPeca('e', 2, new Peao(Tabuleiro, CorEnum.Branca));
+            ColocarNovaPeca('d', 2, new Peao(Tabuleiro, CorEnum.Branca));
+            ColocarNovaPeca('f', 2, new Peao(Tabuleiro, CorEnum.Branca));
+            ColocarNovaPeca('c', 2, new Peao(Tabuleiro, CorEnum.Branca));
+            ColocarNovaPeca('g', 2, new Peao(Tabuleiro, CorEnum.Branca));
+            ColocarNovaPeca('b', 2, new Peao(Tabuleiro, CorEnum.Branca));
+            ColocarNovaPeca('a', 2, new Peao(Tabuleiro, CorEnum.Branca));
+            ColocarNovaPeca('h', 2, new Peao(Tabuleiro, CorEnum.Branca));
+
             ColocarNovaPeca('e', 1, new Rei(Tabuleiro, CorEnum.Branca));
             ColocarNovaPeca('d', 1, new Rainha(Tabuleiro, CorEnum.Branca));
             ColocarNovaPeca('f', 1, new Bispo(Tabuleiro, CorEnum.Branca));
@@ -186,6 +195,14 @@ namespace xadrez
             ColocarNovaPeca('a', 1, new Torre(Tabuleiro, CorEnum.Branca));
             ColocarNovaPeca('h', 1, new Torre(Tabuleiro, CorEnum.Branca));
 
+            ColocarNovaPeca('e', 7, new Peao(Tabuleiro, CorEnum.Preta));
+            ColocarNovaPeca('d', 7, new Peao(Tabuleiro, CorEnum.Preta));
+            ColocarNovaPeca('f', 7, new Peao(Tabuleiro, CorEnum.Preta));
+            ColocarNovaPeca('c', 7, new Peao(Tabuleiro, CorEnum.Preta));
+            ColocarNovaPeca('g', 7, new Peao(Tabuleiro, CorEnum.Preta));
+            ColocarNovaPeca('b', 7, new Peao(Tabuleiro, CorEnum.Preta));
+            ColocarNovaPeca('a', 7, new Peao(Tabuleiro, CorEnum.Preta));
+            ColocarNovaPeca('h', 7, new Peao(Tabuleiro, CorEnum.Preta));
 
             ColocarNovaPeca('e', 8, new Rei(Tabuleiro, CorEnum.Preta));
             ColocarNovaPeca('d', 8, new Rainha(Tabuleiro, CorEnum.Preta));
