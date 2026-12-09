@@ -165,6 +165,20 @@ namespace xadrez
                 throw new TabuleiroException("Você não pode se colocar em xeque!");
             }
 
+            Peca p = Tabuleiro.PegarPeca(destino);
+            // Jogada especial promoção
+            if(p is Peao)
+            {
+                if(p.Cor == CorEnum.Branca && destino.Linha == 0 || p.Cor == CorEnum.Preta && destino.Linha == 7)
+                {
+                    p = Tabuleiro.RetirarPeca(destino);
+                    Pecas.Remove(p);
+                    Peca rainha = new Rainha(Tabuleiro, p.Cor);
+                    Tabuleiro.ColocarPeca(rainha, destino);
+                    Pecas.Add(rainha);
+                }
+            }
+
             Xeque = EstaEmXeque(Adversaria(JogadorAtual));
 
             if (testeXequeMate(Adversaria(JogadorAtual)))
@@ -176,7 +190,6 @@ namespace xadrez
             Turno++;
             MudaJogador();
 
-            Peca p = Tabuleiro.PegarPeca(destino);
             // jogada especial passant 
             VuneravelEnPassant = p is Peao && (destino.Linha == origem.Linha - 2 || destino.Linha == origem.Linha + 2) ? p : null;
 
