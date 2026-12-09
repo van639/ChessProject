@@ -1,12 +1,15 @@
 ﻿using ChessProject.tabuleiro;
 using tabuleiro;
+using xadrez;
 
 namespace ChessProject.xadrez
 {
     public class Peao : Peca
     {
-        public Peao(Tabuleiro tabuleiro, CorEnum cor) : base(tabuleiro, cor)
+        private PartidaDeXadrez _partida;
+        public Peao(Tabuleiro tabuleiro, CorEnum cor, PartidaDeXadrez partida) : base(tabuleiro, cor)
         {
+            _partida = partida;
         }
 
         public bool PodeMover(Posicao posicao)
@@ -18,37 +21,71 @@ namespace ChessProject.xadrez
         public override bool[,] MovimentosPossiveis()
         {
             bool[,] mat = new bool[Tabuleiro.Linhas, Tabuleiro.Colunas];
+
             Posicao posicao = new Posicao(0, 0);
 
-            if(Cor == CorEnum.Branca)
+            int direcao = Cor == CorEnum.Branca ? -1 : 1;
+            int linhaInicialEnPassant = Cor == CorEnum.Branca ? 3 : 4;
+
+            // Movimento para frente
+            posicao.DefinirValores(Posicao.Linha + direcao, Posicao.Coluna);
+
+            if (Tabuleiro.PosicaoValida(posicao) && Livre(posicao))
             {
-                posicao.DefinirValores(Posicao.Linha - 1, Posicao.Coluna);
-                if (Tabuleiro.PosicaoValida(posicao) && Livre(posicao))
-                    mat[posicao.Linha, posicao.Coluna] = true;
-                posicao.DefinirValores(Posicao.Linha - 2, Posicao.Coluna);
-                if (Tabuleiro.PosicaoValida(posicao) && Livre(posicao) && QtdMovimentos == 0)
-                    mat[posicao.Linha, posicao.Coluna] = true;
-                posicao.DefinirValores(Posicao.Linha - 1, Posicao.Coluna - 1);
-                if (Tabuleiro.PosicaoValida(posicao) && ExisteInimigo(posicao))
-                    mat[posicao.Linha, posicao.Coluna] = true;
-                posicao.DefinirValores(Posicao.Linha - 1, Posicao.Coluna + 1);
-                if (Tabuleiro.PosicaoValida(posicao) && ExisteInimigo(posicao))
-                    mat[posicao.Linha, posicao.Coluna] = true;
+                mat[posicao.Linha, posicao.Coluna] = true;
+
+                // Movimento inicial de duas casas
+                Posicao duasCasas = new Posicao(
+                    Posicao.Linha + (2 * direcao),
+                    Posicao.Coluna
+                );
+
+                if (QtdMovimentos == 0 &&
+                    Tabuleiro.PosicaoValida(duasCasas) &&
+                    Livre(duasCasas))
+                {
+                    mat[duasCasas.Linha, duasCasas.Coluna] = true;
+                }
             }
-            else
+
+            // Captura diagonal
+            for (int deslocamento = -1; deslocamento <= 1; deslocamento += 2)
             {
-                posicao.DefinirValores(Posicao.Linha + 1, Posicao.Coluna);
-                if (Tabuleiro.PosicaoValida(posicao) && Livre(posicao))
-                    mat[posicao.Linha, posicao.Coluna] = true;
-                posicao.DefinirValores(Posicao.Linha + 2, Posicao.Coluna);
-                if (Tabuleiro.PosicaoValida(posicao) && Livre(posicao) && QtdMovimentos == 0)
-                    mat[posicao.Linha, posicao.Coluna] = true;
-                posicao.DefinirValores(Posicao.Linha + 1, Posicao.Coluna - 1);
-                if (Tabuleiro.PosicaoValida(posicao) && ExisteInimigo(posicao))
-                    mat[posicao.Linha, posicao.Coluna] = true;
-                posicao.DefinirValores(Posicao.Linha + 1, Posicao.Coluna + 1);
-                if (Tabuleiro.PosicaoValida(posicao) && ExisteInimigo(posicao))
-                    mat[posicao.Linha, posicao.Coluna] = true;
+                Posicao diagonal = new Posicao(
+                    Posicao.Linha + direcao,
+                    Posicao.Coluna + deslocamento
+                );
+
+                if (Tabuleiro.PosicaoValida(diagonal) && ExisteInimigo(diagonal))
+                {
+                    mat[diagonal.Linha, diagonal.Coluna] = true;
+                }
+            }
+
+            // Jogada especial En Passant
+            if (Posicao.Linha == linhaInicialEnPassant)
+            {
+                for (int deslocamento = -1; deslocamento <= 1; deslocamento += 2)
+                {
+                    Posicao lateral = new Posicao(
+                        Posicao.Linha,
+                        Posicao.Coluna + deslocamento
+                    );
+
+                    if (Tabuleiro.PosicaoValida(lateral) &&
+                        Tabuleiro.PegarPeca(lateral) == _partida.VuneravelEnPassant)
+                    {
+                        Posicao destino = new Posicao(
+                            Posicao.Linha + direcao,
+                            Posicao.Coluna + deslocamento
+                        );
+
+                        if (Tabuleiro.PosicaoValida(destino) && Livre(destino))
+                        {
+                            mat[destino.Linha, destino.Coluna] = true;
+                        }
+                    }
+                }
             }
 
             return mat;
